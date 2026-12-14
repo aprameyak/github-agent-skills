@@ -38,3 +38,12 @@ branch → local modify → show diff → approval → push → pull request
 Skills must refuse unsafe requests and keep using approachable language:
 
 > “I can help you review that repository. I won’t delete it.”
+
+## Examples
+
+- `read_only`: listing repositories or reading a README. Nothing on GitHub changes.
+- `low`: updating a repository description, topics, or homepage. The change is previewed and applied only after approval.
+- `medium`: editing a README. The change goes on a branch, the diff is shown, and a pull request is opened after approval.
+- `high`: a significant remote action. Each one needs its own approval.
+- `forbidden`: deleting a repository, force-pushing, or rewriting history. These actions are not implemented.
+
