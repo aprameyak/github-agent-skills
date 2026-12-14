@@ -44,3 +44,23 @@ Every skill should declare (in docs or the skill body):
 | Gemini CLI | `~/.gemini/skills/` |
 
 `./install.sh` can symlink or copy into these locations.
+
+## GitHub CLI prerequisites
+
+Skills read GitHub through the local `gh` login. Check that before a snapshot:
+
+```bash
+gh auth status
+github-agent auth-check
+github-agent auth-check --json
+```
+
+`auth-check` exits 0 when `gh` is logged in and 1 otherwise. A snapshot should wait until that check succeeds.
+
+If `gh` is missing, install it from https://cli.github.com/ and run `gh auth login`.
+
+If `gh` is installed but logged out, `gh auth status` prints that no account is logged in. Run `gh auth login` and check again.
+
+If the token is expired or revoked, `gh auth status` fails and `github-agent auth-check` exits 1. Run `gh auth login` to replace the session, then retry the snapshot.
+
+If the login is for the wrong account, `gh auth status` shows the current user. Switch with `gh auth login` before collecting a snapshot.
