@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from github_agent.actions import apply_metadata_update
 from github_agent.models.account import Repository, days_since, utc_now_iso
-from github_agent.models.findings import Finding, FindingsReport, group_counts
+from github_agent.models.findings import Finding, FindingsReport, group_counts, sort_findings
 
 
 def test_finding_roundtrip():
@@ -53,6 +53,66 @@ def test_group_counts():
         ),
     ]
     assert group_counts(findings) == {"presentation": 2, "cleanup": 1}
+
+
+def _finding(**kwargs):
+    data = {
+        "id": "a",
+        "category": "presentation",
+        "severity": "info",
+        "confidence": "low",
+        "title": "t",
+        "explanation": "e",
+    }
+    data.update(kwargs)
+    return Finding(**data)
+
+
+def test_group_counts_empty_and_several_categories():
+    assert group_counts([]) == {}
+    findings = [
+        _finding(id="1", category="security"),
+        _finding(id="2", category="security"),
+        _finding(id="3", category="activity"),
+        _finding(id="4", category="other"),
+        _finding(id="5", category="activity"),
+        _finding(id="6", category="activity"),
+    ]
+    assert group_counts(findings) == {"security": 2, "activity": 3, "other": 1}
+
+
+def test_sort_findings_empty():
+    assert sort_findings([]) == []
+
+
+def test_sort_findings_by_severity_then_risk_then_confidence():
+    findings = [
+        _finding(id="info", severity="info", risk="high", confidence="high"),
+        _finding(id="urgent-low", severity="urgent", risk="low", confidence="high"),
+        _finding(id="urgent-high-lowconf", severity="urgent", risk="high", confidence="low"),
+        _finding(id="urgent-high", severity="urgent", risk="high", confidence="high"),
+        _finding(id="attention", severity="attention", risk="read_only", confidence="medium"),
+        _finding(id="suggestion", severity="suggestion", risk="medium", confidence="high"),
+    ]
+    ordered = [f.id for f in sort_findings(findings)]
+    assert ordered == [
+        "urgent-low",
+        "urgent-high",
+        "urgent-high-lowconf",
+        "attention",
+        "suggestion",
+        "info",
+    ]
+
+
+def test_sort_findings_ties_use_repository_then_id():
+    findings = [
+        _finding(id="b", repository="zeta", severity="suggestion", risk="low", confidence="high"),
+        _finding(id="a", repository="zeta", severity="suggestion", risk="low", confidence="high"),
+        _finding(id="c", repository="alpha", severity="suggestion", risk="low", confidence="high"),
+        _finding(id="d", repository=None, severity="suggestion", risk="low", confidence="high"),
+    ]
+    assert [f.id for f in sort_findings(findings)] == ["d", "c", "a", "b"]
 
 
 def test_days_since():
