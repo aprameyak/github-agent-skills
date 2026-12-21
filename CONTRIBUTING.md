@@ -16,6 +16,20 @@ pytest
 
 Or use `./install.sh`, which creates `.venv` and links `github-agent` into `~/.local/bin`.
 
+## Test against a local snapshot
+
+From the repository root, run a skill against a checked-in fixture:
+
+```bash
+github-agent checkup --snapshot tests/fixtures/new_user.json
+```
+
+The snapshot is local, so this command does not query GitHub or require a `gh` login. To run the CLI tests that cover snapshot-backed commands:
+
+```bash
+pytest tests/test_cli.py
+```
+
 ## Project layout
 
 - `github_agent/` — deterministic collectors, analyzers, actions, CLI
