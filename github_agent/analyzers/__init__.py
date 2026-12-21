@@ -146,7 +146,7 @@ def analyze_presentation(snapshot: AccountSnapshot) -> list[Finding]:
                 )
             )
 
-        if not repo.topics:
+        if not any(topic and topic.strip() for topic in repo.topics):
             findings.append(
                 Finding(
                     id=f"missing-topics:{repo.name}",

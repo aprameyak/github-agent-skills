@@ -28,6 +28,24 @@ def test_new_user_checkup_finds_profile_and_presentation_gaps():
     assert report.summary["repository_count"] == 3
 
 
+def test_repository_missing_description_and_topics_gets_both_findings():
+    report = analyze(load("new_user.json"), skill="github-polish", now=NOW)
+    ids = {finding.id for finding in report.findings}
+
+    assert "missing-description:hello-world" in ids
+    assert "missing-topics:hello-world" in ids
+
+
+def test_repository_with_only_blank_topics_is_flagged():
+    snapshot = load("new_user.json")
+    repo = next(repo for repo in snapshot.repositories if repo.name == "hello-world")
+    repo.topics = [" ", "\t"]
+
+    report = analyze(snapshot, skill="github-polish", now=NOW)
+
+    assert "missing-topics:hello-world" in {finding.id for finding in report.findings}
+
+
 def test_student_cleanup_flags_empty_and_version_groups():
     report = analyze(load("student.json"), skill="github-cleanup", now=NOW)
     ids = {f.id for f in report.findings}
