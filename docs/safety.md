@@ -43,6 +43,8 @@ Each suggested change is an `ActionProposal` (`github_agent/actions/__init__.py`
 | `reversible` | Whether the change can be undone | `True` |
 | `requires_approval` | Whether the user must approve before it runs | `True` |
 
+`requires_approval` records that approval is expected. The CLI does not enforce it, so get approval before running a command with `--execute`.
+
 Actions listed in `FORBIDDEN_ACTIONS` never become proposals. Content changes such as `add_readme` are proposed for a branch and pull request, and the CLI does not apply them itself. Metadata changes are applied only when `--execute` is passed.
 
 ## Agent guidance
