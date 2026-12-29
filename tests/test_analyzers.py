@@ -28,6 +28,26 @@ def test_new_user_checkup_finds_profile_and_presentation_gaps():
     assert report.summary["repository_count"] == 3
 
 
+def test_missing_name_blank_bio_and_null_blog_are_low_risk():
+    snapshot = AccountSnapshot.from_dict(
+        {
+            "collected_at": NOW.isoformat(),
+            "viewer_login": "example",
+            "profile": {"login": "example", "bio": "  ", "blog": None},
+        }
+    )
+    report = analyze(snapshot, skill="github-checkup", now=NOW)
+    findings = {f.id: f for f in report.findings if f.category == "profile"}
+
+    # An unknown README status is not evidence that the README is missing.
+    assert set(findings) == {"profile:incomplete"}
+    incomplete = findings["profile:incomplete"]
+    assert set(incomplete.evidence["missing_fields"]) == {"name", "bio", "website"}
+    assert incomplete.risk == "low"
+    assert incomplete.severity == "suggestion"
+    assert incomplete.recommended_action == "complete_profile"
+
+
 def test_repository_missing_description_and_topics_gets_both_findings():
     report = analyze(load("new_user.json"), skill="github-polish", now=NOW)
     ids = {finding.id for finding in report.findings}
